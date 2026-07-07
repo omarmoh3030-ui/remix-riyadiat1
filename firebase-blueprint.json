@@ -1,0 +1,73 @@
+{
+  "entities": {
+    "submission": {
+      "title": "Submission",
+      "description": "Quiz result submission containing student information, scores, and completion details.",
+      "type": "object",
+      "properties": {
+        "studentName": {
+          "type": "string",
+          "description": "Full name of the student"
+        },
+        "grade": {
+          "type": "string",
+          "description": "Student grade or class level"
+        },
+        "class": {
+          "type": "string",
+          "description": "Student section or classroom"
+        },
+        "seatNumber": {
+          "type": "string",
+          "description": "Seat number of the student (optional)"
+        },
+        "score": {
+          "type": "integer",
+          "description": "Number of correct answers"
+        },
+        "totalQuestions": {
+          "type": "integer",
+          "description": "Total number of questions in the quiz session"
+        },
+        "percentage": {
+          "type": "number",
+          "description": "Final score percentage"
+        },
+        "performanceLevel": {
+          "type": "string",
+          "description": "Qualitative evaluation of the score (e.g., Excellent, Very Good, Good, Needs Improvement)"
+        },
+        "date": {
+          "type": "string",
+          "description": "Date of exam completion"
+        },
+        "time": {
+          "type": "string",
+          "description": "Time of exam completion"
+        },
+        "certificateId": {
+          "type": "string",
+          "description": "Unique identifier for the generated achievement certificate"
+        }
+      },
+      "required": [
+        "studentName",
+        "grade",
+        "class",
+        "score",
+        "totalQuestions",
+        "percentage",
+        "performanceLevel",
+        "date",
+        "time",
+        "certificateId"
+      ]
+    }
+  },
+  "firestore": {
+    "/submissions/{submissionId}": {
+      "schema": "submission",
+      "description": "Saves student quiz results and achievement certifications."
+    }
+  }
+}

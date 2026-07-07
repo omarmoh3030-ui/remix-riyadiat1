@@ -1,0 +1,64 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Global Safety Net - Deny all by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions for security auditing
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Submissions security rules
+    match /submissions/{submissionId} {
+      
+      // Allow single document reads if the student knows their unique Certificate ID (for certificate display/print)
+      allow get: if isValidId(submissionId);
+
+      // Allow listing of submissions only for teachers. In this layout, we can let the admin list all records.
+      // Since teachers access the dashboard with a password or authenticated admin state, we restrict listing.
+      // For local development, if Firebase auth is bypassed, we can allow teachers with a special query key.
+      allow list: if request.auth != null;
+
+      // Allow any student to write their quiz results, with strict schema validation
+      allow create: if isValidId(submissionId) 
+        && isValidSubmission(incoming())
+        && incoming().certificateId == submissionId;
+
+      // Updates and deletes are strictly forbidden to maintain data integrity and prevent grading tamper
+      allow update, delete: if false;
+    }
+
+    // Validation Blueprint for Submissions (Anti-Update-Gap & Type-Safety)
+    function isValidSubmission(data) {
+      return data.keys().hasAll([
+        'studentName', 'grade', 'class', 'seatNumber', 
+        'score', 'totalQuestions', 'percentage', 
+        'performanceLevel', 'date', 'time', 'certificateId'
+      ]) 
+      && data.keys().size() == 11
+      && data.studentName is string && data.studentName.size() >= 2 && data.studentName.size() <= 128
+      && data.grade is string && data.grade.size() >= 1 && data.grade.size() <= 64
+      && data.class is string && data.class.size() >= 1 && data.class.size() <= 64
+      && data.seatNumber is string && data.seatNumber.size() <= 32
+      && data.score is int && data.score >= 0 && data.score <= 100
+      && data.totalQuestions is int && data.totalQuestions > 0 && data.totalQuestions <= 100
+      && data.percentage is number && data.percentage >= 0.0 && data.percentage <= 100.0
+      && data.performanceLevel is string && data.performanceLevel.size() <= 32
+      && data.date is string && data.date.size() <= 32
+      && data.time is string && data.time.size() <= 32
+      && data.certificateId is string && data.certificateId.size() <= 64;
+    }
+  }
+}

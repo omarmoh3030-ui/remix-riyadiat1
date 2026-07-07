@@ -1,0 +1,8 @@
+{
+  "name": "Remix اختبار الرياضيات التفاعلي",
+  "description": "تطبيق اختبار الرياضيات التفاعلي المتميز بإعداد أ. محمد الديب لتوفير تقييمات تفاعلية في الجبر والتحليل والفترات والجذور والأسس.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
